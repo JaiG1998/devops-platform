@@ -73,8 +73,7 @@ jobs:
 
       - name: Setup kubectl
         uses: azure/setup-kubectl@v4
-        with:
-          version: "1.30.0"
+        # version omitted - uses kubectl from PATH or installs latest compatible
 
       - name: Apply namespaces
         run: |
