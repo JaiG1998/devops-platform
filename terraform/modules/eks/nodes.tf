@@ -33,8 +33,7 @@ resource "aws_eks_node_group" "this" {
   depends_on = [
     aws_iam_role_policy_attachment.node_AmazonEKSWorkerNodePolicy,
     aws_iam_role_policy_attachment.node_AmazonEKS_CNI_Policy,
-    aws_iam_role_policy_attachment.node_AmazonEC2ContainerRegistryReadOnly,
-    aws_eks_access_policy_association.admin_policy
+    aws_iam_role_policy_attachment.node_AmazonEC2ContainerRegistryReadOnly
   ]
 
   tags = merge(

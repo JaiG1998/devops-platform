@@ -10,8 +10,9 @@ resource "aws_eks_addon" "vpc_cni" {
   resolve_conflicts_on_update = "OVERWRITE"
 
   # Enable network policy support in the VPC CNI add-on
+  # Note: AWS API expects a string from [true, false, True, False, TRUE, FALSE, t, f, T, F, 1, 0]
   configuration_values = jsonencode({
-    enableNetworkPolicy = true
+    enableNetworkPolicy = "true"
   })
 
   tags = var.tags
