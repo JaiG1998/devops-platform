@@ -128,20 +128,23 @@ variable "node_disk_size" {
 
 # --- Security & Authentication ---
 
+# tflint-ignore: terraform_unused_declarations
 variable "admin_role_arns" {
-  description = "List of IAM Role or User ARNs granted cluster-admin access entries in Kubernetes.\n\n# tflint-ignore: terraform_unused_declarations"
+  description = "List of IAM Role or User ARNs granted cluster-admin access entries in Kubernetes."
   type        = list(string)
   default     = []
 }
 
+# tflint-ignore: terraform_unused_declarations
 variable "viewer_role_arns" {
-  description = "List of IAM Role ARNs granted the 'online-boutique-viewers' Kubernetes group through EKS Access Entries. Each role maps to the viewer Role (read-only access) in app namespaces.\n\n# tflint-ignore: terraform_unused_declarations"
+  description = "List of IAM Role ARNs granted the 'online-boutique-viewers' Kubernetes group through EKS Access Entries. Each role maps to the viewer Role (read-only access) in app namespaces."
   type        = list(string)
   default     = []
 }
 
+# tflint-ignore: terraform_unused_declarations
 variable "developer_role_arns" {
-  description = "List of IAM Role ARNs granted the 'online-boutique-developers' Kubernetes group through EKS Access Entries. Each role maps to the developer Role (deploy/debug) in app namespaces.\n\n# tflint-ignore: terraform_unused_declarations"
+  description = "List of IAM Role ARNs granted the 'online-boutique-developers' Kubernetes group through EKS Access Entries. Each role maps to the developer Role (deploy/debug) in app namespaces."
   type        = list(string)
   default     = []
 }

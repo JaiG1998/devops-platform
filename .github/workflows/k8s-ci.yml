@@ -77,48 +77,47 @@ jobs:
 
       - name: Check if cluster is available
         run: |
-          set +e
-          kubectl cluster-info >/dev/null 2>&1
-          CLUSTER_AVAILABLE=$?
+          # "set +e" only for this step, not globally
+          if kubectl cluster-info >/dev/null 2>&1; then
+            CLUSTER_AVAILABLE=true
+          else
+            CLUSTER_AVAILABLE=false
+          fi
 
       - name: Apply namespaces
         run: |
-          set +e
-          if [ "$CLUSTER_AVAILABLE" -eq 0 ]; then
-            kubectl apply -f k8s/namespaces/ --validate=false
-          else
+          if [ "$CLUSTER_AVAILABLE" = "true" ]; then
             kubectl apply -f k8s/namespaces/
+          else
+            kubectl apply -f k8s/namespaces/ --validate=false
           fi
 
       - name: Apply dev RBAC
         run: |
-          set +e
-          if [ "$CLUSTER_AVAILABLE" -eq 0 ]; then
-            kubectl apply -f k8s/rbac-dev.yaml --validate=false
-            kubectl apply -f k8s/rolebindings-dev.yaml --validate=false
-          else
+          if [ "$CLUSTER_AVAILABLE" = "true" ]; then
             kubectl apply -f k8s/rbac-dev.yaml
             kubectl apply -f k8s/rolebindings-dev.yaml
+          else
+            kubectl apply -f k8s/rbac-dev.yaml --validate=false
+            kubectl apply -f k8s/rolebindings-dev.yaml --validate=false
           fi
 
       - name: Apply prod RBAC
         run: |
-          set +e
-          if [ "$CLUSTER_AVAILABLE" -eq 0 ]; then
-            kubectl apply -f k8s/rbac-prod.yaml --validate=false
-            kubectl apply -f k8s/rolebindings-prod.yaml --validate=false
-          else
+          if [ "$CLUSTER_AVAILABLE" = "true" ]; then
             kubectl apply -f k8s/rbac-prod.yaml
             kubectl apply -f k8s/rolebindings-prod.yaml
+          else
+            kubectl apply -f k8s/rbac-prod.yaml --validate=false
+            kubectl apply -f k8s/rolebindings-prod.yaml --validate=false
           fi
 
       - name: Apply Calico RBAC
         run: |
-          set +e
-          if [ "$CLUSTER_AVAILABLE" -eq 0 ]; then
-            kubectl apply -f k8s/kind/calico/rbac.yaml --validate=false
-          else
+          if [ "$CLUSTER_AVAILABLE" = "true" ]; then
             kubectl apply -f k8s/kind/calico/rbac.yaml
+          else
+            kubectl apply -f k8s/kind/calico/rbac.yaml --validate=false
           fi
 
       - name: Run RBAC authorization matrix test (if cluster available)
