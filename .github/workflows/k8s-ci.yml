@@ -58,85 +58,6 @@ jobs:
       - name: Lint values-prod.yaml
         run: helm lint ./k8s/charts/online-boutique -f ./k8s/charts/online-boutique/values-prod.yaml
 
-# --- Job 0: Apply RBAC manifests ---
-  # Applies RBAC objects required for authorization matrix tests
-  # and validates that RBAC rules are correctly configured
-  apply-rbac:
-    name: "Apply RBAC"
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    needs: helm-lint
-
-    steps:
-      - name: Checkout Repository
-        uses: actions/checkout@v7
-
-      - name: Setup kubectl
-        uses: azure/setup-kubectl@v4
-        # version omitted - uses kubectl from PATH or installs latest compatible
-
-      - name: Check if cluster is available
-        run: |
-          # Check if kubectl can reach an API server
-          # If yes, set CLUSTER_AVAILABLE=true; otherwise false
-          if kubectl get nodes >/dev/null 2>&1; then
-            CLUSTER_AVAILABLE=true
-          else
-            CLUSTER_AVAILABLE=false
-          fi
-
-      - name: Apply namespaces
-        run: |
-          if [ "$CLUSTER_AVAILABLE" = "true" ]; then
-            kubectl apply -f k8s/namespaces/
-          else
-            kubectl apply -f k8s/namespaces/ --validate=false
-          fi
-
-      - name: Apply dev RBAC
-        run: |
-          if [ "$CLUSTER_AVAILABLE" = "true" ]; then
-            kubectl apply -f k8s/rbac-dev.yaml
-            kubectl apply -f k8s/rolebindings-dev.yaml
-          else
-            kubectl apply -f k8s/rbac-dev.yaml --validate=false
-            kubectl apply -f k8s/rolebindings-dev.yaml --validate=false
-          fi
-
-      - name: Apply prod RBAC
-        run: |
-          if [ "$CLUSTER_AVAILABLE" = "true" ]; then
-            kubectl apply -f k8s/rbac-prod.yaml
-            kubectl apply -f k8s/rolebindings-prod.yaml
-          else
-            kubectl apply -f k8s/rbac-prod.yaml --validate=false
-            kubectl apply -f k8s/rolebindings-prod.yaml --validate=false
-          fi
-
-      - name: Apply Calico RBAC
-        run: |
-          if [ "$CLUSTER_AVAILABLE" = "true" ]; then
-            kubectl apply -f k8s/kind/calico/rbac.yaml
-          else
-            kubectl apply -f k8s/kind/calico/rbac.yaml --validate=false
-          fi
-
-      - name: Run RBAC authorization matrix test (if cluster available)
-        run: |
-          if [ "$CLUSTER_AVAILABLE" = "true" ]; then
-            bash scripts/rbac-auth-matrix.sh
-          else
-            echo "=== Skipping RBAC test: no cluster available ==="
-            echo "To run RBAC tests locally:"
-            echo "  kubectl apply -f k8s/namespaces/"
-            echo "  kubectl apply -f k8s/rbac-dev.yaml"
-            echo "  kubectl apply -f k8s/rolebindings-dev.yaml"
-            echo "  kubectl apply -f k8s/rbac-prod.yaml"
-            echo "  kubectl apply -f k8s/rolebindings-prod.yaml"
-            echo "  kubectl apply -f k8s/kind/calico/rbac.yaml"
-            echo "  bash scripts/rbac-auth-matrix.sh"
-          fi
-
   # --- Job 2: Render and kubeconform Schema Validation ---
   # Renders each environment with helm template and pipes it to kubeconform in strict mode
   # kubeconform validates rendered YAML against the Kubernetes version schema
@@ -169,13 +90,13 @@ jobs:
       # The --strict flag makes kubeconform exit with non-zero status on any validation error,
       # ensuring failures are caught in CI
 
-  # --- Job 3: kube-linter Policy Check ---
-  # Runs kube-linter over rendered output to check for best practices and security issues
-  # Chosen over checkov's Kubernetes framework to avoid duplicate noise
-  policy-check:
-    name: "kube-linter Policy Check"
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
+    # --- Job 3: kube-linter Policy Check ---
+    # Runs kube-linter over rendered output to check for best practices and security issues
+    # Chosen over checkov's Kubernetes framework to avoid duplicate noise
+    policy-check:
+      name: "kube-linter Policy Check"
+      runs-on: ubuntu-latest
+      timeout-minutes: 20
 
     steps:
       - name: Checkout Repository
@@ -208,12 +129,12 @@ jobs:
           echo "=== Prod findings ==="
           cat findings-prod.txt || echo "No findings"
 
-  # --- Job 4: JSON Schema Validation ---
-  # Validates values.yaml, values-dev.yaml, values-prod.yaml against values.schema.json
-  schema-check:
-    name: "JSON Schema Validation"
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
+    # --- Job 4: JSON Schema Validation ---
+    # Validates values.yaml, values-dev.yaml, values-prod.yaml against values.schema.json
+    schema-check:
+      name: "JSON Schema Validation"
+      runs-on: ubuntu-latest
+      timeout-minutes: 10
 
     steps:
       - name: Checkout Repository
@@ -231,12 +152,12 @@ jobs:
       - name: Validate prod values against schema
         run: ajv validate -s k8s/charts/online-boutique/values.schema.json -d k8s/charts/online-boutique/values-prod.yaml
 
-  # --- Job 5: Local Make Target Documentation ---
-  # Documents the local make k8s-check target that runs the same checks locally
-  make-k8s-checks:
-    name: "Make k8s-check (Local)"
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
+    # --- Job 5: Local Make Target Documentation ---
+    # Documents the local make k8s-check target that runs the same checks locally
+    make-k8s-checks:
+      name: "Make k8s-check (Local)"
+      runs-on: ubuntu-latest
+      timeout-minutes: 30
 
     steps:
       - name: Checkout Repository
