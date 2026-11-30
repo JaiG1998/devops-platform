@@ -77,38 +77,65 @@ jobs:
 
       - name: Check if cluster is available
         run: |
-          kubectl cluster-info || echo "No cluster available - will use --validate=false"
+          set +e
+          kubectl cluster-info >/dev/null 2>&1
+          CLUSTER_AVAILABLE=$?
 
-      - name: Apply namespaces (with validation skip if needed)
+      - name: Apply namespaces
         run: |
           set +e
-          kubectl apply -f k8s/namespaces/ --validate=false 2>/dev/null || \
-          kubectl apply -f k8s/namespaces/ 2>/dev/null || true
+          if [ "$CLUSTER_AVAILABLE" -eq 0 ]; then
+            kubectl apply -f k8s/namespaces/ --validate=false
+          else
+            kubectl apply -f k8s/namespaces/
+          fi
 
-      - name: Apply dev RBAC (with validation skip if needed)
+      - name: Apply dev RBAC
         run: |
           set +e
-          kubectl apply -f k8s/rbac-dev.yaml --validate=false 2>/dev/null || \
-          kubectl apply -f k8s/rbac-dev.yaml 2>/dev/null || true
-          kubectl apply -f k8s/rolebindings-dev.yaml --validate=false 2>/dev/null || \
-          kubectl apply -f k8s/rolebindings-dev.yaml 2>/dev/null || true
+          if [ "$CLUSTER_AVAILABLE" -eq 0 ]; then
+            kubectl apply -f k8s/rbac-dev.yaml --validate=false
+            kubectl apply -f k8s/rolebindings-dev.yaml --validate=false
+          else
+            kubectl apply -f k8s/rbac-dev.yaml
+            kubectl apply -f k8s/rolebindings-dev.yaml
+          fi
 
-      - name: Apply prod RBAC (with validation skip if needed)
+      - name: Apply prod RBAC
         run: |
           set +e
-          kubectl apply -f k8s/rbac-prod.yaml --validate=false 2>/dev/null || \
-          kubectl apply -f k8s/rbac-prod.yaml 2>/dev/null || true
-          kubectl apply -f k8s/rolebindings-prod.yaml --validate=false 2>/dev/null || \
-          kubectl apply -f k8s/rolebindings-prod.yaml 2>/dev/null || true
+          if [ "$CLUSTER_AVAILABLE" -eq 0 ]; then
+            kubectl apply -f k8s/rbac-prod.yaml --validate=false
+            kubectl apply -f k8s/rolebindings-prod.yaml --validate=false
+          else
+            kubectl apply -f k8s/rbac-prod.yaml
+            kubectl apply -f k8s/rolebindings-prod.yaml
+          fi
 
       - name: Apply Calico RBAC
         run: |
-          kubectl apply -f k8s/kind/calico/rbac.yaml --validate=false 2>/dev/null || \
-          kubectl apply -f k8s/kind/calico/rbac.yaml 2>/dev/null || true
+          set +e
+          if [ "$CLUSTER_AVAILABLE" -eq 0 ]; then
+            kubectl apply -f k8s/kind/calico/rbac.yaml --validate=false
+          else
+            kubectl apply -f k8s/kind/calico/rbac.yaml
+          fi
 
-      - name: Run RBAC authorization matrix test
+      - name: Run RBAC authorization matrix test (if cluster available)
         run: |
-          bash scripts/rbac-auth-matrix.sh
+          if [ "$CLUSTER_AVAILABLE" -eq 0 ]; then
+            bash scripts/rbac-auth-matrix.sh
+          else
+            echo "=== Skipping RBAC test: no cluster available ==="
+            echo "To run RBAC tests locally:"
+            echo "  kubectl apply -f k8s/namespaces/"
+            echo "  kubectl apply -f k8s/rbac-dev.yaml"
+            echo "  kubectl apply -f k8s/rolebindings-dev.yaml"
+            echo "  kubectl apply -f k8s/rbac-prod.yaml"
+            echo "  kubectl apply -f k8s/rolebindings-prod.yaml"
+            echo "  kubectl apply -f k8s/kind/calico/rbac.yaml"
+            echo "  bash scripts/rbac-auth-matrix.sh"
+          fi
 
   # --- Job 2: Render and kubeconform Schema Validation ---
   # Renders each environment with helm template and pipes it to kubeconform in strict mode
