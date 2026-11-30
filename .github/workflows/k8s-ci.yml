@@ -47,7 +47,7 @@ jobs:
         uses: azure/setup-helm@v4
         with:
           # Pin Helm version matching chart requirements
-          helm-version: "v3.14.0"
+          version: "v3.14.0"
 
       - name: Lint values.yaml
         run: helm lint ./k8s/charts/online-boutique -f ./k8s/charts/online-boutique/values.yaml
@@ -57,6 +57,46 @@ jobs:
 
       - name: Lint values-prod.yaml
         run: helm lint ./k8s/charts/online-boutique -f ./k8s/charts/online-boutique/values-prod.yaml
+
+# --- Job 0: Apply RBAC manifests ---
+  # Applies RBAC objects required for authorization matrix tests
+  # and validates that RBAC rules are correctly configured
+  apply-rbac:
+    name: "Apply RBAC"
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    needs: helm-lint
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v7
+
+      - name: Setup kubectl
+        uses: azure/setup-kubectl@v4
+        with:
+          version: "1.30.0"
+
+      - name: Apply namespaces
+        run: |
+          kubectl apply -f k8s/namespaces/
+
+      - name: Apply dev RBAC
+        run: |
+          kubectl apply -f k8s/rbac-dev.yaml
+          kubectl apply -f k8s/rolebindings-dev.yaml
+
+      - name: Apply prod RBAC
+        run: |
+          kubectl apply -f k8s/rbac-prod.yaml
+          kubectl apply -f k8s/rolebindings-prod.yaml
+
+      - name: Apply Calico RBAC
+        run: |
+          kubectl apply -f k8s/kind/calico/rbac.yaml
+
+      - name: Run RBAC authorization matrix test
+        run: |
+          bash scripts/rbac-auth-matrix.sh
 
   # --- Job 2: Render and kubeconform Schema Validation ---
   # Renders each environment with helm template and pipes it to kubeconform in strict mode

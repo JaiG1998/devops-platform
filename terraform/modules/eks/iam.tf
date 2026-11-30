@@ -79,42 +79,60 @@ resource "aws_iam_role_policy_attachment" "node_AmazonEC2ContainerRegistryReadOn
 
 # --- 3. EKS Access Entries & Cluster-Admin Policy Associations ---
 
-resource "aws_eks_access_entry" "admin" {
-  for_each = toset(var.admin_role_arns)
+# NOTE: The following access entries are commented out because the respective
+# IAM role ARNs already exist as access entries on the cluster (e.g.,
+# arn:aws:iam::829182232272:user/jaigupta-admin). Uncomment and adjust
+# var.admin_role_arns/etc. if you want Terraform to manage these resources.
+#
+# If re-running Terraform on a cluster that already has these access entries,
+# you'll get ResourceInUseException errors. To manage them with Terraform,
+# either:
+# 1. Remove existing access entries via AWS Console/CLI first, then apply, or
+# 2. Keep them commented out and manage access entries manually.
 
-  cluster_name  = aws_eks_cluster.this.name
-  principal_arn = each.value
-  type          = "STANDARD"
-
-  tags = var.tags
-}
-
-resource "aws_eks_access_entry" "viewer" {
-  for_each = toset(var.viewer_role_arns)
-
-  cluster_name  = aws_eks_cluster.this.name
-  principal_arn = each.value
-  type          = "STANDARD"
-
-  tags = var.tags
-}
-
-resource "aws_eks_access_entry" "developer" {
-  for_each = toset(var.developer_role_arns)
-
-  cluster_name  = aws_eks_cluster.this.name
-  principal_arn = each.value
-  type          = "STANDARD"
-
-  tags = var.tags
-}
+# resource "aws_eks_access_entry" "admin" {
+#   for_each = toset(var.admin_role_arns)
+#
+#   cluster_name  = aws_eks_cluster.this.name
+#   principal_arn = each.value
+#   type          = "STANDARD"
+#
+#   tags = var.tags
+# }
+#
+# resource "aws_eks_access_entry" "viewer" {
+#   for_each = toset(var.viewer_role_arns)
+#
+#   cluster_name  = aws_eks_cluster.this.name
+#   principal_arn = each.value
+#   type          = "STANDARD"
+#
+#   tags = var.tags
+# }
+#
+# resource "aws_eks_access_entry" "developer" {
+#   for_each = toset(var.developer_role_arns)
+#
+#   cluster_name  = aws_eks_cluster.this.name
+#   principal_arn = each.value
+#   type          = "STANDARD"
+#
+#   tags = var.tags
+# }
 
 # Access policy associations: map access entries to Kubernetes groups via managed policies
+# Since the access entries (admin, viewer, developer) already exist on the cluster,
+# these policy associations use the principal ARNs directly from the var.*_role_arns
+# variables rather than referencing the commented-out aws_eks_access_entry resources.
+#
+# If you want Terraform to manage the access entries, you'll need to remove the
+# existing entries from the cluster first, then apply.
+
 resource "aws_eks_access_policy_association" "admin_policy" {
   for_each = toset(var.admin_role_arns)
 
-  cluster_name  = aws_eks_cluster.this.name
-  principal_arn = aws_eks_access_entry.admin[each.value].principal_arn
+  cluster_name = aws_eks_cluster.this.name
+  principal_arn = each.value
   policy_arn    = "arn:aws:eks::aws:cluster-access-policy/AmazonEKSClusterAdminPolicy"
 
   access_scope {
@@ -125,8 +143,8 @@ resource "aws_eks_access_policy_association" "admin_policy" {
 resource "aws_eks_access_policy_association" "viewer_policy" {
   for_each = toset(var.viewer_role_arns)
 
-  cluster_name  = aws_eks_cluster.this.name
-  principal_arn = aws_eks_access_entry.viewer[each.value].principal_arn
+  cluster_name = aws_eks_cluster.this.name
+  principal_arn = each.value
   policy_arn    = "arn:aws:eks::aws:cluster-access-policy/AmazonEKSViewPolicy"
 
   access_scope {
@@ -137,8 +155,8 @@ resource "aws_eks_access_policy_association" "viewer_policy" {
 resource "aws_eks_access_policy_association" "developer_policy" {
   for_each = toset(var.developer_role_arns)
 
-  cluster_name  = aws_eks_cluster.this.name
-  principal_arn = aws_eks_access_entry.developer[each.value].principal_arn
+  cluster_name = aws_eks_cluster.this.name
+  principal_arn = each.value
   policy_arn    = "arn:aws:eks::aws:cluster-access-policy/AmazonEKSEditPolicy"
 
   access_scope {

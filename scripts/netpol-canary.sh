@@ -37,7 +37,7 @@ echo "--- Step 1: Deploy client and server pods ---"
 
 # Deploy server pod
 echo "Deploying server pod..."
-kubectl run server --image="$IMAGE" --restart=Sleepy --command -- sleep 3600 >/dev/null 2>&1 || true
+kubectl run server --image="$IMAGE" --restart=Always --command -- sleep 3600 >/dev/null 2>&1 || true
 
 # Deploy client pod
 echo "Deploying client pod..."
