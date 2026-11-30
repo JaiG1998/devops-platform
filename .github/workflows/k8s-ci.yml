@@ -77,8 +77,9 @@ jobs:
 
       - name: Check if cluster is available
         run: |
-          # "set +e" only for this step, not globally
-          if kubectl cluster-info >/dev/null 2>&1; then
+          # Check if kubectl can reach an API server
+          # If yes, set CLUSTER_AVAILABLE=true; otherwise false
+          if kubectl get nodes >/dev/null 2>&1; then
             CLUSTER_AVAILABLE=true
           else
             CLUSTER_AVAILABLE=false
@@ -122,7 +123,7 @@ jobs:
 
       - name: Run RBAC authorization matrix test (if cluster available)
         run: |
-          if [ "$CLUSTER_AVAILABLE" -eq 0 ]; then
+          if [ "$CLUSTER_AVAILABLE" = "true" ]; then
             bash scripts/rbac-auth-matrix.sh
           else
             echo "=== Skipping RBAC test: no cluster available ==="
