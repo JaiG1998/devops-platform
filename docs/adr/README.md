@@ -18,3 +18,10 @@ add a line to the index below in the same PR.
 | [0005](0005-cicd-pipeline-strategy.md) | CICD Pipeline Strategy (Terraform, EKS, GitHub Actions) | Accepted |
 | [0006](0006-helm-kubernetes-deployments.md) | Kubernetes Deployments (Kubernetes) | Accepted |
 | [0007](0007-rbac-model.md) | RBAC model — per-service ServiceAccounts + human roles via EKS access entries | Accepted |
+| [0008](0008-networkpolicy-enforcement.md) | NetworkPolicy Enforcement Approach for EKS and kind | Accepted |
+| [0009](0009-image-registry-and-tags.md) | Image Registry and Tags (ECR, commit SHA) | Accepted |
+| [0010](0010-security-scan-policy.md) | Security Scan Policy — Triaged Baseline with Inline Suppressions | Accepted |
+| [0011](0011-signing-keyless-sigstore.md) | Supply Chain Signing — Keyless Sigstore | Accepted |
+| [0012](0012-sbom-spdx.md) | SBOM Format — SPDX | Accepted |
+| [0013](0013-image-pipeline-workflow.md) | Image Pipeline Workflow — Reusable Workflow Per Service | Accepted |
+| [0014](0014-image-pipeline-requirements-and-merge-criteria.md) | Image Pipeline Requirements and Merge Criteria | Accepted |
