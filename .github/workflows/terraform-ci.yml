@@ -83,12 +83,29 @@ jobs:
         with:
           tflint_version: latest
 
-      - name: Init TFlint Plugins
+      - name: Init TFlint Plugins (dev)
         run: tflint --init
         working-directory: ./terraform/envs/dev
 
-      - name: Run TFlint Recursively
+      - name: Run TFlint Recursively (dev)
         run: tflint --recursive
+        working-directory: ./terraform/envs/dev
+
+      - name: Init TFlint Plugins (registry)
+        run: tflint --init
+        working-directory: ./terraform/registry
+
+      - name: Run TFlint Recursively (registry)
+        run: tflint --recursive
+        working-directory: ./terraform/registry
+
+      - name: Init TFlint Plugins (ecr module)
+        run: tflint --init
+        working-directory: ./terraform/modules/ecr
+
+      - name: Run TFlint Recursively (ecr module)
+        run: tflint --recursive
+        working-directory: ./terraform/modules/ecr
 
 
   # --- Job 4: Checkov Security Scan & SARIF Upload ---
