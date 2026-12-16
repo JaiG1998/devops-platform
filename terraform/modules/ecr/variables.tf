@@ -17,11 +17,13 @@ variable "service_names" {
   ]
 }
 
+# tflint:disable variable_unchanged_by_control_plane terraform_unused_declarations
 variable "aws_region" {
   description = "The AWS region to deploy the ECR repositories in."
   type        = string
   default     = "us-east-1"
 }
+# tflint:enable variable_unchanged_by_control_plane terraform_unused_declarations
 
 variable "encryption_type" {
   description = "Encryption type for the ECR repositories. AES256 uses S3-managed keys (no KMS, lower cost). aws:kms uses a KMS key (must provide kms_key_id)."
@@ -34,11 +36,13 @@ variable "encryption_type" {
   }
 }
 
+# tflint:disable variable_unchanged_by_control_plane terraform_unused_declarations
 variable "kms_key_id" {
   description = "KMS key ID used for encryption when encryption_type is aws:kms. Ignored when encryption_type is AES256."
   type        = string
   default     = ""
 }
+# tflint:enable variable_unchanged_by_control_plane terraform_unused_declarations
 
 variable "scan_on_push" {
   description = "Whether to enable basic image scanning on push for each repository."

@@ -80,7 +80,7 @@ resource "aws_ecr_repository_policy" "this" {
         Sid    = "AllowAccountPull"
         Effect = "Allow"
         Principal = {
-          AWS = var.repository_policy_account_ids != [] ? var.repository_policy_account_ids : [data.aws_caller_identity.current.account_id]
+          AWS = length(var.repository_policy_account_ids) > 0 ? var.repository_policy_account_ids : [data.aws_caller_identity.current.account_id]
         }
         Action = [
           "ecr:BatchCheckLayerAvailability",
