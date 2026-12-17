@@ -17,8 +17,7 @@ variable "region" {
 
 # Repository ARNs that are allowed to assume the push role
 # Format: "arn:aws:ecr:region:account-id:repository/repo-name"
-# These will be set as repository variables in GitHub
-# tflint:disable terraform_unused_declarations
+# tflint:disable variable_unchanged_by_control_plane terraform_unused_declarations
 variable "github_repo_arns" {
   type        = list(string)
   default     = []
