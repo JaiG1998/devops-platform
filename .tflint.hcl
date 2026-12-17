@@ -11,6 +11,9 @@ rule "terraform_deprecated_interpolation" {
 
 rule "terraform_unused_declarations" {
   enabled = true
+  # Ignore variables that are set as defaults but intended to be overridden
+  # via GitHub repository variables or other means
+  ignore_start = "types/terraform_unused_declarations/ownership,types/main.tf"
 }
 
 rule "terraform_comment_syntax" {
